@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SauceCode — Settings</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2228%22 fill=%22%23f5a623%22/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="overlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-name">Sauce<span>Code</span></div>
+    </div>
+    <nav class="nav">
+      <a class="nav-link" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Chat
+      </a>
+      <a class="nav-link" href="assistant.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+        Code Assistant
+      </a>
+      <a class="nav-link" href="saved.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        Saved Responses
+      </a>
+      <a class="nav-link" href="about.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        About
+      </a>
+      <a class="nav-link active" href="settings.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+    </nav>
+    <div class="sidebar-footer">SauceCode · local &amp; frontend-only</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="mobile-toggle" aria-label="Toggle menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <h1>Settings</h1>
+          <div class="topbar-sub">Appearance, model, and local data</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-body" style="max-width: 680px;">
+
+      <div class="card">
+        <div class="section-title"><h2>Appearance</h2></div>
+        <div class="switch-row">
+          <div class="label-block">
+            <strong>Light mode</strong>
+            <span>Switch between dark and light theme</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="themeSwitch" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="section-title"><h2>AI Provider</h2></div>
+        <p class="hint">Choose a provider and model, and paste your API key. Keys are stored only in
+        this browser's localStorage — never sent anywhere except directly to the provider you pick.</p>
+
+        <label class="field-label" for="providerSelect">Provider</label>
+        <select id="providerSelect" style="margin-bottom:14px;">
+          <option value="openai">OpenAI</option>
+          <option value="claude">Claude (Anthropic)</option>
+        </select>
+
+        <label class="field-label" for="modelSelect">Model</label>
+        <select id="modelSelect" style="margin-bottom:14px;"></select>
+
+        <label class="field-label" for="apiKeyInput">API key</label>
+        <input id="apiKeyInput" type="password" placeholder="YOUR_API_KEY" autocomplete="off" />
+
+        <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+          <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="section-title"><h2>Local data</h2></div>
+        <div class="switch-row">
+          <div class="label-block">
+            <strong>Clear project memory</strong>
+            <span>Removes all saved project notes</span>
+          </div>
+          <button id="clearMemoryBtn" class="btn btn-sm btn-danger">Clear</button>
+        </div>
+        <div class="switch-row">
+          <div class="label-block">
+            <strong>Clear saved responses</strong>
+            <span>Deletes everything on the Saved Responses page</span>
+          </div>
+          <button id="clearSavedBtn" class="btn btn-sm btn-danger">Clear</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
