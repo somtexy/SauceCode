@@ -22,15 +22,17 @@ const SauceAPI = (() => {
   // ignoring whatever is saved in Settings. Useful while debugging, so you
   // know for certain the key/provider/model being used, with no dependency
   // on localStorage having saved correctly.
-  const FORCE_DEFAULTS = true;
+  const FORCE_DEFAULTS = false;
 
   // ---- Configuration -------------------------------------------------
-  // Fill these in directly if you want to skip the Settings page entirely
-  // (FORCE_DEFAULTS is already set to true above, so these are what's
-  // actually used right now — Settings/localStorage is ignored).
+  // These are placeholders. Real values are read from Settings
+  // (localStorage) at request time — see getConfig(). For Claude, the
+  // actual key now lives server-side as a Vercel/Netlify environment
+  // variable (see api/chat.js), so nothing sensitive needs to sit in this
+  // file or in git history at all.
   const DEFAULTS = {
-    provider: "agentrouter",         // "openai" | "claude" | "agentrouter"
-    apiKey: "sk-MOL5KIN4uyuRKlB0UXd9PEYXtWzPRoplTnMgVVvjs1QoBNVK",
+    provider: "claude",              // "openai" | "claude" | "agentrouter"
+    apiKey: "YOUR_API_KEY",
     model: "claude-opus-4-8",
   };
 

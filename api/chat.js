@@ -1,7 +1,13 @@
 // Vercel serverless function.
 // Lives at /api/chat (Vercel auto-routes any file in /api/).
-// Runs server-side, so it can call Anthropic/OpenAI without hitting CORS,
-// and it never persists the API key — it just relays it for one request.
+// Runs server-side, so it can call Anthropic/OpenAI without hitting CORS.
+//
+// Key handling: this function prefers a server-side environment variable
+// over anything the browser sends. Set these in Vercel → Project Settings
+// → Environment Variables (then redeploy):
+//   ANTHROPIC_API_KEY, OPENAI_API_KEY, AGENTROUTER_API_KEY
+// That way the real key never has to live in a frontend file or in git
+// history — only the provider/model choice comes from the browser.
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -9,10 +15,16 @@ export default async function handler(req, res) {
     return;
   }
 
-  const { provider, model, apiKey, messages } = req.body || {};
+  const { provider, model, apiKey: browserKey, messages } = req.body || {};
 
-  if (!apiKey || apiKey === "YOUR_API_KEY") {
-    res.status(400).json({ error: "Missing API key" });
+  const envKeyFor = (p) =>
+    p === "claude" ? process.env.ANTHROPIC_API_KEY : p === "agentrouter" ? process.env.AGENTROUTER_API_KEY : process.env.OPENAI_API_KEY;
+
+  const hasBrowserKey = browserKey && browserKey !== "YOUR_API_KEY";
+  const apiKey = envKeyFor(provider) || (hasBrowserKey ? browserKey : null);
+
+  if (!apiKey) {
+    res.status(400).json({ error: "No API key available (set an environment variable on the server, or enter one in Settings)" });
     return;
   }
 
@@ -46,8 +58,11 @@ export default async function handler(req, res) {
       return;
     }
 
-    // Default: OpenAI
-    const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
+    // AgentRouter (or OpenAI) — both speak the OpenAI-compatible wire format.
+    const baseUrl =
+      provider === "agentrouter" ? "https://agentrouter.org/v1/chat/completions" : "https://api.openai.com/v1/chat/completions";
+
+    const upstream = await fetch(baseUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
