@@ -17,18 +17,33 @@
    ========================================================================== */
 
 const SauceAPI = (() => {
+  // ---- Hardcode override -------------------------------------------------
+  // Set this to true to make the app ALWAYS use the DEFAULTS below,
+  // ignoring whatever is saved in Settings. Useful while debugging, so you
+  // know for certain the key/provider/model being used, with no dependency
+  // on localStorage having saved correctly.
+  const FORCE_DEFAULTS = true;
+
   // ---- Configuration -------------------------------------------------
-  // These are placeholders. Real values are read from Settings
-  // (localStorage) at request time — see getConfig().
+  // Fill these in directly if you want to skip the Settings page entirely
+  // (FORCE_DEFAULTS is already set to true above, so these are what's
+  // actually used right now — Settings/localStorage is ignored).
   const DEFAULTS = {
-    provider: "claude",              // "openai" | "claude"
-    apiKey: "YOUR_API_KEY",
+    provider: "agentrouter",         // "openai" | "claude" | "agentrouter"
+    apiKey: "sk-MOL5KIN4uyuRKlB0UXd9PEYXtWzPRoplTnMgVVvjs1QoBNVK",
     model: "claude-opus-4-8",
   };
 
   const ENDPOINTS = {
     openai: "https://api.openai.com/v1/chat/completions",
     claude: "https://api.anthropic.com/v1/messages",
+    // AgentRouter is a third-party gateway (not Anthropic, not OpenAI).
+    // Its keys (look like "sk-...", no "ant-" segment) only work against
+    // AgentRouter's own endpoint — sending one to api.anthropic.com will
+    // always 401 "invalid x-api-key", because Anthropic has never seen it.
+    // AgentRouter speaks the OpenAI wire format, so it reuses that request
+    // builder below with a different base URL and key.
+    agentrouter: "https://agentrouter.org/v1/chat/completions",
   };
 
   const MODEL_OPTIONS = {
@@ -39,9 +54,15 @@ const SauceAPI = (() => {
     // "claude-opus-5" gets rejected by the API, double-check the exact
     // model string in your Anthropic account/docs and update it here.
     claude: ["claude-opus-4-8", "claude-opus-5", "claude-sonnet-5", "claude-haiku-4-5-20251001"],
+    // AgentRouter's catalog covers many providers/models and changes over
+    // time — these are just starting suggestions. The model field in
+    // Settings is a free-text/datalist input for this provider so you can
+    // type any model string AgentRouter currently supports.
+    agentrouter: ["claude-opus-4-8", "claude-sonnet-5", "gpt-4o", "gpt-4o-mini"],
   };
 
   function getConfig() {
+    if (FORCE_DEFAULTS) return { ...DEFAULTS };
     return {
       provider: localStorage.getItem("saucecode_provider") || DEFAULTS.provider,
       apiKey: localStorage.getItem("saucecode_apikey") || DEFAULTS.apiKey,
@@ -54,6 +75,24 @@ const SauceAPI = (() => {
   function buildOpenAIRequest(messages, cfg) {
     return {
       url: ENDPOINTS.openai,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${cfg.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: cfg.model,
+        messages: messages.map((m) => ({ role: m.role, content: m.content })),
+        max_tokens: 1500,
+      }),
+      parse: (data) => data?.choices?.[0]?.message?.content || "",
+    };
+  }
+
+  function buildAgentRouterRequest(messages, cfg) {
+    // Same OpenAI-compatible wire format, just pointed at AgentRouter's
+    // own base URL with the AgentRouter key.
+    return {
+      url: ENDPOINTS.agentrouter,
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${cfg.apiKey}`,
@@ -137,7 +176,12 @@ const SauceAPI = (() => {
   // which neither Anthropic nor OpenAI do for browser requests today) ------
 
   async function sendDirect(messages, cfg) {
-    const builder = cfg.provider === "claude" ? buildClaudeRequest : buildOpenAIRequest;
+    const builder =
+      cfg.provider === "claude"
+        ? buildClaudeRequest
+        : cfg.provider === "agentrouter"
+        ? buildAgentRouterRequest
+        : buildOpenAIRequest;
     const req = builder(messages, cfg);
     const res = await fetch(req.url, { method: "POST", headers: req.headers, body: req.body });
     if (!res.ok) {
